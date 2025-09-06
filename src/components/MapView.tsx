@@ -1,22 +1,7 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { Vehicle } from '@/data/vehicleData';
-import { Bus, Navigation } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import 'leaflet/dist/leaflet.css';
-
-// Fix for default markers
-import L from 'leaflet';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-const DefaultIcon = L.icon({
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-});
-
-L.Marker.prototype.options.icon = DefaultIcon;
+import { Bus, Navigation, MapPin, Clock } from 'lucide-react';
 
 interface MapViewProps {
   vehicles: Vehicle[];
@@ -50,61 +35,77 @@ const getOccupancyText = (occupancy: Vehicle['occupancy']) => {
 };
 
 export default function MapView({ vehicles, onVehicleClick }: MapViewProps) {
-  const mapProps = {
-    center: [28.6139, 77.2090] as [number, number],
-    zoom: 13,
-    scrollWheelZoom: false,
-    style: { height: '100%', width: '100%' }
-  };
-
   return (
-    <div className="h-64 md:h-80 w-full rounded-lg overflow-hidden shadow-lg">
-      <MapContainer {...mapProps}>
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+    <div className="h-64 md:h-80 w-full rounded-lg overflow-hidden shadow-lg bg-gradient-to-br from-primary/10 to-secondary/10 border">
+      {/* Map Placeholder with Interactive Vehicle Grid */}
+      <div className="h-full w-full flex flex-col">
+        {/* Map Header */}
+        <div className="bg-primary text-primary-foreground p-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4" />
+            <span className="text-sm font-medium">Live Vehicle Map</span>
+          </div>
+          <div className="flex items-center gap-1 text-xs">
+            <Clock className="h-3 w-3" />
+            <span>Live</span>
+          </div>
+        </div>
         
-        {vehicles.map((vehicle) => (
-          <Marker
-            key={vehicle.id}
-            position={[vehicle.coordinates[0], vehicle.coordinates[1]]}
-            eventHandlers={{
-              click: () => onVehicleClick(vehicle),
-            }}
-          >
-            <Popup>
-              <div className="p-2 min-w-48">
-                <div className="flex items-center gap-2 mb-2">
-                  {vehicle.type === 'bus' ? (
-                    <Bus className="h-4 w-4 text-primary" />
-                  ) : (
-                    <Navigation className="h-4 w-4 text-secondary" />
-                  )}
-                  <h3 className="font-semibold text-sm">{vehicle.name}</h3>
-                </div>
-                
-                <p className="text-xs text-muted-foreground mb-2">
-                  {vehicle.route}
-                </p>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">ETA: {vehicle.eta}</span>
+        {/* Interactive Vehicle Grid */}
+        <div className="flex-1 p-4 bg-gradient-to-br from-blue-50 to-green-50 dark:from-blue-950/20 dark:to-green-950/20">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 h-full">
+            {vehicles.slice(0, 6).map((vehicle, index) => (
+              <Card 
+                key={vehicle.id}
+                className="cursor-pointer hover:shadow-md transition-all duration-200 hover:scale-105 bg-card/80 backdrop-blur-sm border-2 hover:border-primary/50"
+                onClick={() => onVehicleClick(vehicle)}
+              >
+                <CardContent className="p-3 h-full flex flex-col justify-between">
+                  <div className="flex items-center gap-2 mb-2">
+                    {vehicle.type === 'bus' ? (
+                      <Bus className="h-4 w-4 text-primary flex-shrink-0" />
+                    ) : (
+                      <Navigation className="h-4 w-4 text-secondary flex-shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-xs text-foreground truncate">
+                        {vehicle.name}
+                      </h3>
+                    </div>
                   </div>
-                  <Badge className={`${getOccupancyColor(vehicle.occupancy)} text-white text-xs`}>
-                    {getOccupancyText(vehicle.occupancy)}
-                  </Badge>
-                </div>
-                
-                <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                  <span>Speed: {vehicle.speed} km/h</span>
-                  <span>Direction: {vehicle.direction}</span>
-                </div>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
-      </MapContainer>
+                  
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-primary">
+                        ETA: {vehicle.eta}
+                      </span>
+                      <Badge className={`${getOccupancyColor(vehicle.occupancy)} text-white text-xs px-1 py-0`}>
+                        {getOccupancyText(vehicle.occupancy)}
+                      </Badge>
+                    </div>
+                    
+                    <div className="text-xs text-muted-foreground">
+                      <div className="truncate">{vehicle.route.split(' - ')[0]}</div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span>{vehicle.speed} km/h</span>
+                        <span>•</span>
+                        <span>{vehicle.direction}</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+        
+        {/* Map Footer */}
+        <div className="bg-muted/50 p-2 text-center">
+          <p className="text-xs text-muted-foreground">
+            Showing {vehicles.length} active vehicles • Click any vehicle for details
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
