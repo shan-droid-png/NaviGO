@@ -13,7 +13,20 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
   if (context === undefined) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
+    console.error('useLanguage must be used within a LanguageProvider');
+    // Return default English translations as fallback
+    return {
+      language: 'en' as Language,
+      setLanguage: () => {},
+      t: translations.en,
+      availableLanguages: [
+        { code: 'en' as Language, name: 'English' },
+        { code: 'es' as Language, name: 'Español' },
+        { code: 'fr' as Language, name: 'Français' },
+        { code: 'hi' as Language, name: 'हिंदी' },
+        { code: 'zh' as Language, name: '中文' },
+      ]
+    };
   }
   return context;
 };
@@ -24,9 +37,14 @@ interface LanguageProviderProps {
 
 export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    // Get language from localStorage or default to English
-    const savedLanguage = localStorage.getItem('preferred-language') as Language;
-    return savedLanguage && translations[savedLanguage] ? savedLanguage : 'en';
+    // Safely get language from localStorage with try-catch
+    try {
+      const savedLanguage = localStorage.getItem('preferred-language') as Language;
+      return savedLanguage && translations[savedLanguage] ? savedLanguage : 'en';
+    } catch (error) {
+      console.warn('Failed to access localStorage, using default language');
+      return 'en';
+    }
   });
 
   const availableLanguages = [
@@ -39,14 +57,22 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
 
   const setLanguage = (newLanguage: Language) => {
     setLanguageState(newLanguage);
-    localStorage.setItem('preferred-language', newLanguage);
+    try {
+      localStorage.setItem('preferred-language', newLanguage);
+    } catch (error) {
+      console.warn('Failed to save language preference to localStorage');
+    }
   };
 
-  const t = translations[language];
+  const t = translations[language] || translations.en;
 
   useEffect(() => {
     // Set document direction for RTL languages if needed
-    document.documentElement.setAttribute('lang', language);
+    try {
+      document.documentElement.setAttribute('lang', language);
+    } catch (error) {
+      console.warn('Failed to set document language attribute');
+    }
   }, [language]);
 
   const value = {
