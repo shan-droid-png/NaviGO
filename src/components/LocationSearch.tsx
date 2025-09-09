@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { locations, Location } from '@/data/locationData';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +12,7 @@ interface LocationSearchProps {
 }
 
 export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
+  const { t } = useLanguage();
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
   const [fromResults, setFromResults] = useState<Location[]>([]);
@@ -75,25 +77,40 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
     }
   };
 
+  const getLocationTypeLabel = (type: Location['type']) => {
+    switch (type) {
+      case 'station':
+        return t.station;
+      case 'landmark':
+        return t.landmark;
+      case 'area':
+        return t.area;
+      case 'stop':
+        return t.stop;
+      default:
+        return type;
+    }
+  };
+
   return (
     <div className="space-y-4">
       <Card>
         <CardContent className="p-4">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Navigation className="h-5 w-5 text-primary" />
-            Plan Your Journey
+            {t.planYourJourney}
           </h2>
           
           <div className="space-y-4">
             {/* From Location */}
             <div className="relative">
               <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                From
+                {t.from}
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Enter starting location..."
+                  placeholder={t.enterStartingLocation}
                   value={fromQuery}
                   onChange={(e) => handleFromSearch(e.target.value)}
                   className="pl-10"
@@ -111,10 +128,10 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
                       <div className="flex items-center justify-between">
                         <div>
                           <h4 className="font-medium text-sm">{location.name}</h4>
-                          <p className="text-xs text-muted-foreground capitalize">{location.type}</p>
+                          <p className="text-xs text-muted-foreground capitalize">{getLocationTypeLabel(location.type)}</p>
                         </div>
                         <Badge className={`${getLocationTypeColor(location.type)} text-white text-xs`}>
-                          {location.type}
+                          {getLocationTypeLabel(location.type)}
                         </Badge>
                       </div>
                     </div>
@@ -126,12 +143,12 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
             {/* To Location */}
             <div className="relative">
               <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                To
+                {t.to}
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Enter destination..."
+                  placeholder={t.enterDestination}
                   value={toQuery}
                   onChange={(e) => handleToSearch(e.target.value)}
                   className="pl-10"
@@ -149,10 +166,10 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
                       <div className="flex items-center justify-between">
                         <div>
                           <h4 className="font-medium text-sm">{location.name}</h4>
-                          <p className="text-xs text-muted-foreground capitalize">{location.type}</p>
+                          <p className="text-xs text-muted-foreground capitalize">{getLocationTypeLabel(location.type)}</p>
                         </div>
                         <Badge className={`${getLocationTypeColor(location.type)} text-white text-xs`}>
-                          {location.type}
+                          {getLocationTypeLabel(location.type)}
                         </Badge>
                       </div>
                     </div>
@@ -168,7 +185,7 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
               className="w-full"
             >
               <Search className="h-4 w-4 mr-2" />
-              Find Transport Options
+              {t.findTransportOptions}
             </Button>
           </div>
 
@@ -182,7 +199,7 @@ export default function LocationSearch({ onRouteSearch }: LocationSearchProps) {
               </div>
               <div className="text-center mt-1">
                 <span className="text-xs text-muted-foreground">
-                  Route selected • Click search to view options
+                  {t.routeSelected} • {t.clickSearchToView}
                 </span>
               </div>
             </div>

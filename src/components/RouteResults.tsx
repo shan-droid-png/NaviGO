@@ -1,5 +1,6 @@
 import React from 'react';
 import { RouteOption } from '@/data/locationData';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,35 +24,37 @@ const getOccupancyColor = (occupancy: 'low' | 'medium' | 'high') => {
   }
 };
 
-const getOccupancyText = (occupancy: 'low' | 'medium' | 'high') => {
+const getOccupancyText = (occupancy: 'low' | 'medium' | 'high', t: any) => {
   switch (occupancy) {
     case 'low':
-      return 'Available';
+      return t.available;
     case 'medium':
-      return 'Moderate';
+      return t.moderate;
     case 'high':
-      return 'Crowded';
+      return t.crowded;
     default:
-      return 'Unknown';
+      return t.unknown;
   }
 };
 
 export default function RouteResults({ routes, onSelectRoute }: RouteResultsProps) {
+  const { t } = useLanguage();
+
   if (routes.length === 0) {
     return (
       <div className="text-center p-8">
         <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
-        <p className="text-muted-foreground">No route options found</p>
+        <p className="text-muted-foreground">{t.noRouteOptionsFound}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+      <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Route Options</h2>
+        <h2 className="text-lg font-semibold">{t.routeOptions}</h2>
         <span className="text-sm text-muted-foreground">
-          {routes.length} option{routes.length > 1 ? 's' : ''} found
+          {routes.length} {routes.length === 1 ? t.optionFound : t.optionsFound}
         </span>
       </div>
 
@@ -74,7 +77,7 @@ export default function RouteResults({ routes, onSelectRoute }: RouteResultsProp
                     <span className="text-sm font-medium">{route.totalTime}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Walk: {route.walkingDistance}
+                    {t.walkDistance}: {route.walkingDistance}
                   </div>
                 </div>
               </div>
@@ -98,7 +101,7 @@ export default function RouteResults({ routes, onSelectRoute }: RouteResultsProp
                       
                       <div className="flex items-center gap-2">
                         <Badge className={`${getOccupancyColor(vehicle.occupancy)} text-white text-xs`}>
-                          {getOccupancyText(vehicle.occupancy)}
+                          {getOccupancyText(vehicle.occupancy, t)}
                         </Badge>
                       </div>
                     </div>
@@ -106,7 +109,7 @@ export default function RouteResults({ routes, onSelectRoute }: RouteResultsProp
                     <div className="grid grid-cols-3 gap-4 text-xs">
                       <div className="flex items-center gap-1">
                         <Clock className="h-3 w-3 text-muted-foreground" />
-                        <span>ETA: {vehicle.eta}</span>
+                        <span>{t.eta}: {vehicle.eta}</span>
                       </div>
                       
                       <div className="flex items-center gap-1">
@@ -131,7 +134,7 @@ export default function RouteResults({ routes, onSelectRoute }: RouteResultsProp
                 className="w-full"
               >
                 <Users className="h-4 w-4 mr-2" />
-                Select This Route
+                {t.selectThisRoute}
               </Button>
             </div>
           </CardContent>

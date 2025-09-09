@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { generateRouteOptions, RouteOption } from '@/data/locationData';
+import { useLanguage } from '@/contexts/LanguageContext';
 import LocationSearch from '@/components/LocationSearch';
 import RouteResults from '@/components/RouteResults';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Navigation, Clock, ArrowLeft } from 'lucide-react';
@@ -9,6 +11,7 @@ import { Navigation, Clock, ArrowLeft } from 'lucide-react';
 const Index = () => {
   console.log('Index component rendering with location search...');
   
+  const { t } = useLanguage();
   const [routeResults, setRouteResults] = useState<RouteOption[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [searchQuery, setSearchQuery] = useState<{ from: string; to: string } | null>(null);
@@ -41,12 +44,15 @@ const Index = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-lg font-bold">Quick Transit</h1>
-                <p className="text-sm opacity-90">Find your perfect route</p>
+                <h1 className="text-lg font-bold">{t.appTitle}</h1>
+                <p className="text-sm opacity-90">{t.appSubtitle}</p>
               </div>
-              <div className="flex items-center gap-2 text-sm">
-                <Clock className="h-4 w-4" />
-                <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <Clock className="h-4 w-4" />
+                  <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+                <LanguageSwitcher />
               </div>
             </div>
           </CardContent>
@@ -65,7 +71,7 @@ const Index = () => {
               className="flex items-center gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              New Search
+              {t.newSearch}
             </Button>
 
             {/* Search Summary */}
@@ -89,19 +95,24 @@ const Index = () => {
 
         {/* Quick Access Locations */}
         {!showResults && (
-          <Card>
+            <Card>
             <CardContent className="p-4">
-              <h3 className="font-semibold mb-3 text-sm">Popular Destinations</h3>
+              <h3 className="font-semibold mb-3 text-sm">{t.popularDestinations}</h3>
               <div className="grid grid-cols-2 gap-2">
-                {['Central Station', 'City Mall', 'IT Park', 'Airport'].map((location) => (
+                {[
+                  { key: 'centralStation', label: t.centralStation },
+                  { key: 'cityMall', label: t.cityMall },
+                  { key: 'itPark', label: t.itPark },
+                  { key: 'airport', label: t.airport }
+                ].map((location) => (
                   <Button
-                    key={location}
+                    key={location.key}
                     variant="outline"
                     size="sm"
                     className="text-xs h-8"
-                    onClick={() => handleRouteSearch('Your Location', location)}
+                    onClick={() => handleRouteSearch('Your Location', location.label)}
                   >
-                    {location}
+                    {location.label}
                   </Button>
                 ))}
               </div>
