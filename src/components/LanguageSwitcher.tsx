@@ -15,7 +15,7 @@ export default function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="flex items-center gap-2">
+        <Button variant="outline" size="sm" className="flex items-center gap-3 bg-[#1773CF]">
           <Languages className="h-4 w-4" />
           <span className="text-xs">
             {availableLanguages.find(lang => lang.code === language)?.name}

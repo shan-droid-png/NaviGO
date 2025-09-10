@@ -62,7 +62,7 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   en: {
-    appTitle: 'Quick Transit',
+    appTitle: 'NaviGO',
     appSubtitle: 'Find your perfect route',
     planYourJourney: 'Plan Your Journey',
     from: 'From',
