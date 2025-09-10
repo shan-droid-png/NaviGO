@@ -21,10 +21,10 @@ export const useLanguage = () => {
       t: translations.en,
       availableLanguages: [
         { code: 'en' as Language, name: 'English' },
-        { code: 'es' as Language, name: 'Español' },
-        { code: 'fr' as Language, name: 'Français' },
         { code: 'hi' as Language, name: 'हिंदी' },
-        { code: 'zh' as Language, name: '中文' },
+        { code: 'bn' as Language, name: 'বাংলা' },
+        { code: 'te' as Language, name: 'తెలుగు' },
+        { code: 'ta' as Language, name: 'தமிழ்' },
       ]
     };
   }
@@ -49,10 +49,10 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
 
   const availableLanguages = [
     { code: 'en' as Language, name: translations.en.english },
-    { code: 'es' as Language, name: translations.es.spanish },
-    { code: 'fr' as Language, name: translations.fr.french },
     { code: 'hi' as Language, name: translations.hi.hindi },
-    { code: 'zh' as Language, name: translations.zh.chinese },
+    { code: 'bn' as Language, name: translations.bn.bengali },
+    { code: 'te' as Language, name: translations.te.telugu },
+    { code: 'ta' as Language, name: translations.ta.tamil },
   ];
 
   const setLanguage = (newLanguage: Language) => {
